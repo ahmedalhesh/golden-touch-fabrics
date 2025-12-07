@@ -1,20 +1,46 @@
-import { MapPin, Phone, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MapPin, Phone, Sparkles, Settings } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { BannerCarousel } from "@/components/BannerCarousel";
 import logo from "@/assets/logo.png";
 import heroFabric from "@/assets/hero-fabric.jpg";
 
-const Index = () => {
-  const branches = [
-    {
-      city: "طرابلس",
-      address: "شارع الإدريسي المتفرع من شارع كندي بالقرب من ميدان السويحلي",
-    },
-    {
-      city: "مصراتة",
-      address: "السوق الاستثماري بالقرب من الجامع العالي",
-    },
-  ];
+interface Branch {
+  id: string;
+  city: string;
+  address: string;
+}
 
-  const phoneNumbers = ["0912122311", "0913132311", "0943122311"];
+interface PhoneNumber {
+  id: string;
+  phone_number: string;
+}
+
+const Index = () => {
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [phoneNumbers, setPhoneNumbers] = useState<PhoneNumber[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const [branchesRes, phonesRes] = await Promise.all([
+        supabase
+          .from("branches")
+          .select("*")
+          .eq("is_active", true)
+          .order("display_order"),
+        supabase
+          .from("phone_numbers")
+          .select("*")
+          .eq("is_active", true)
+          .order("display_order"),
+      ]);
+
+      if (branchesRes.data) setBranches(branchesRes.data);
+      if (phonesRes.data) setPhoneNumbers(phonesRes.data);
+    };
+
+    fetchData();
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -46,6 +72,13 @@ const Index = () => {
               اتصل بنا
             </a>
           </nav>
+          <a
+            href="/auth"
+            className="p-2 rounded-full text-primary-foreground/60 hover:text-gold hover:bg-primary-foreground/10 transition-colors"
+            title="لوحة التحكم"
+          >
+            <Settings className="h-5 w-5" />
+          </a>
         </div>
       </header>
 
@@ -76,8 +109,15 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Banners Section */}
+      <section className="py-12 bg-muted">
+        <div className="container mx-auto px-4">
+          <BannerCarousel />
+        </div>
+      </section>
+
       {/* About Section */}
-      <section id="about" className="py-20 bg-muted">
+      <section id="about" className="py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-3xl mx-auto">
             <h2 className="text-3xl md:text-4xl font-bold text-primary mb-6">
@@ -95,7 +135,7 @@ const Index = () => {
       </section>
 
       {/* Branches Section */}
-      <section id="branches" className="py-20 bg-background">
+      <section id="branches" className="py-20 bg-muted">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-primary mb-6">
@@ -106,7 +146,7 @@ const Index = () => {
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {branches.map((branch, index) => (
               <div
-                key={index}
+                key={branch.id}
                 className="bg-card rounded-xl p-8 shadow-navy border border-border hover:border-gold transition-all duration-300 group"
                 style={{ animationDelay: `${index * 0.2}s` }}
               >
@@ -141,8 +181,8 @@ const Index = () => {
           <div className="flex flex-wrap justify-center gap-6 max-w-3xl mx-auto">
             {phoneNumbers.map((phone, index) => (
               <a
-                key={index}
-                href={`tel:${phone}`}
+                key={phone.id}
+                href={`tel:${phone.phone_number}`}
                 className="flex items-center gap-3 bg-primary-foreground/10 hover:bg-primary-foreground/20 border border-gold/30 hover:border-gold rounded-full px-6 py-4 transition-all duration-300 group"
               >
                 <div className="p-2 rounded-full gradient-gold">
@@ -152,7 +192,7 @@ const Index = () => {
                   className="text-lg font-medium text-primary-foreground group-hover:text-gold transition-colors"
                   dir="ltr"
                 >
-                  {phone}
+                  {phone.phone_number}
                 </span>
               </a>
             ))}
