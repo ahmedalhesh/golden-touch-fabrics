@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { authApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,28 +10,16 @@ import logo from "@/assets/logo.png";
 
 const Auth = () => {
   const navigate = useNavigate();
-  const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (session) {
-          navigate("/admin");
-        }
-      }
-    );
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        navigate("/admin");
-      }
-    });
-
-    return () => subscription.unsubscribe();
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+      navigate("/admin");
+    }
   }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -39,44 +27,16 @@ const Auth = () => {
     setIsLoading(true);
 
     try {
-      if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) {
-          if (error.message === "Invalid login credentials") {
-            toast.error("بيانات تسجيل الدخول غير صحيحة");
-          } else {
-            toast.error(error.message);
-          }
-          return;
-        }
-
-        toast.success("تم تسجيل الدخول بنجاح");
+      await authApi.login(email, password);
+      toast.success("تم تسجيل الدخول بنجاح");
+      navigate("/admin");
+    } catch (error: any) {
+      const errorMessage = error.message || "حدث خطأ غير متوقع";
+      if (errorMessage.includes("Invalid login credentials") || errorMessage.includes("Invalid")) {
+        toast.error("بيانات تسجيل الدخول غير صحيحة");
       } else {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/admin`,
-          },
-        });
-
-        if (error) {
-          if (error.message.includes("already registered")) {
-            toast.error("هذا البريد الإلكتروني مسجل مسبقاً");
-          } else {
-            toast.error(error.message);
-          }
-          return;
-        }
-
-        toast.success("تم إنشاء الحساب بنجاح");
+        toast.error(errorMessage);
       }
-    } catch (error) {
-      toast.error("حدث خطأ غير متوقع");
     } finally {
       setIsLoading(false);
     }
@@ -95,7 +55,7 @@ const Auth = () => {
             />
             <h1 className="text-2xl font-bold text-primary">لوحة التحكم</h1>
             <p className="text-muted-foreground mt-2">
-              {isLogin ? "تسجيل الدخول" : "إنشاء حساب جديد"}
+              تسجيل الدخول
             </p>
           </div>
 
@@ -152,26 +112,9 @@ const Auth = () => {
               className="w-full gradient-gold text-primary font-semibold shadow-gold hover:opacity-90"
               disabled={isLoading}
             >
-              {isLoading
-                ? "جاري التحميل..."
-                : isLogin
-                ? "تسجيل الدخول"
-                : "إنشاء حساب"}
+              {isLoading ? "جاري التحميل..." : "تسجيل الدخول"}
             </Button>
           </form>
-
-          {/* Toggle */}
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-sm text-muted-foreground hover:text-primary transition-colors"
-            >
-              {isLogin
-                ? "ليس لديك حساب؟ إنشاء حساب جديد"
-                : "لديك حساب؟ تسجيل الدخول"}
-            </button>
-          </div>
 
           {/* Back to home */}
           <div className="mt-4 text-center">

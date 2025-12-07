@@ -1,8 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
 
 @layer base {
   :root {
@@ -125,5 +125,46 @@
 
   .shadow-navy {
     box-shadow: 0 10px 40px -10px hsl(var(--navy) / 0.3);
+  }
+
+  @keyframes marquee-smooth {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes marquee-reverse-smooth {
+    0% {
+      transform: translate3d(-50%, 0, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .animate-marquee-smooth {
+    animation: marquee-smooth 60s linear infinite;
+    will-change: transform;
+  }
+
+  .animate-marquee-reverse-smooth {
+    animation: marquee-reverse-smooth 60s linear infinite;
+    will-change: transform;
+  }
+
+  /* Pause animation on hover for better UX */
+  .animate-marquee-smooth:hover,
+  .animate-marquee-reverse-smooth:hover {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-marquee-smooth,
+    .animate-marquee-reverse-smooth {
+      animation: none;
+    }
   }
 }

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { bannersApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 interface Banner {
   id: string;
@@ -17,16 +19,14 @@ export const BannerCarousel = () => {
 
   useEffect(() => {
     const fetchBanners = async () => {
-      const { data, error } = await supabase
-        .from("banners")
-        .select("*")
-        .eq("is_active", true)
-        .order("display_order", { ascending: true });
-
-      if (!error && data) {
+      try {
+        const data = await bannersApi.getAll(true);
         setBanners(data);
+      } catch (error) {
+        console.error("Error fetching banners:", error);
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
 
     fetchBanners();
@@ -75,7 +75,7 @@ export const BannerCarousel = () => {
             )}
           >
             <img
-              src={banner.image_url}
+              src={`${API_URL}${banner.image_url}`}
               alt={banner.title || "بنر"}
               className="w-full h-full object-cover"
             />
