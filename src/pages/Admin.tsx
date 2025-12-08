@@ -68,7 +68,7 @@ import {
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 interface Banner {
   id: string;
@@ -452,7 +452,7 @@ const Admin = () => {
         toast.error("المحتوى مطلوب");
         return;
       }
-      await aboutSectionsApi.create(newAbout.title, newAbout.content, newAbout.image || undefined);
+      await aboutSectionsApi.create(newAbout.title || undefined, newAbout.content, newAbout.image || undefined);
       toast.success("تم إضافة الفقرة");
       setNewAbout({ title: "", content: "", image: null });
       setShowAddAbout(false);
@@ -471,7 +471,7 @@ const Admin = () => {
       if (!section) return;
       
       const updatedSection = { ...section, ...draft };
-      await aboutSectionsApi.update(updatedSection.id, updatedSection.title, updatedSection.content, updatedSection.is_active, updatedSection.newImage);
+      await aboutSectionsApi.update(updatedSection.id, updatedSection.title || '', updatedSection.content, updatedSection.is_active, updatedSection.newImage);
       toast.success("تم حفظ الفقرة بنجاح");
       setEditingAbout(null);
       // Remove draft after save
@@ -824,22 +824,12 @@ const Admin = () => {
         <main className="flex-1 flex flex-col">
           <header className="bg-primary shadow-navy sticky top-0 z-50 border-b">
             <div className="flex h-14 sm:h-16 items-center gap-2 sm:gap-4 px-3 sm:px-4">
-              <SidebarTrigger />
+              <SidebarTrigger className="text-white hover:text-white hover:bg-white/20" />
               <div className="flex-1">
                 <h1 className="text-base sm:text-lg md:text-xl font-bold text-primary-foreground">
                   {menuItems.find((item) => item.value === activeTab)?.title || "لوحة التحكم"}
             </h1>
           </div>
-              {hasUnsavedChanges() && (
-            <Button
-                  onClick={saveAllChanges}
-                  className="bg-green-600 hover:bg-green-700 text-white shadow-sm"
-              size="sm"
-            >
-                  <Save className="ml-2 h-4 w-4" />
-                  حفظ جميع التغييرات
-            </Button>
-              )}
         </div>
       </header>
           <div className="flex-1 overflow-auto p-4 sm:p-6">
@@ -885,7 +875,7 @@ const Admin = () => {
                           />
                         </div>
                         <div>
-                          <Label>العنوان (اختياري)</Label>
+                          <Label>العنوان</Label>
                           <Input
                             value={newBanner.title}
                             onChange={(e) => setNewBanner({ ...newBanner, title: e.target.value })}
@@ -1186,14 +1176,6 @@ const Admin = () => {
                     <div className="mb-6 p-4 border border-border rounded-lg bg-muted">
                       <h3 className="font-bold text-primary mb-4">إضافة فقرة جديدة</h3>
                       <div className="space-y-4">
-                        <div>
-                          <Label>العنوان (اختياري)</Label>
-                          <Input
-                            value={newAbout.title}
-                            onChange={(e) => setNewAbout({ ...newAbout, title: e.target.value })}
-                            placeholder="عنوان الفقرة"
-                          />
-                        </div>
                         <div>
                           <Label>المحتوى</Label>
                           <Textarea
@@ -2059,7 +2041,7 @@ const Admin = () => {
                       <h3 className="font-bold text-primary mb-4">إضافة صورة جديدة</h3>
                       <div className="space-y-4">
                         <div>
-                          <Label>العنوان (اختياري)</Label>
+                          <Label>العنوان</Label>
                           <Input
                             value={newImage.title}
                             onChange={(e) => setNewImage({ ...newImage, title: e.target.value })}

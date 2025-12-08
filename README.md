@@ -1,73 +1,129 @@
-# Welcome to your Lovable project
+# Golden Touch Fabrics
 
-## Project info
+E-commerce website for fabric store built with React and TypeScript.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Tech Stack
 
-## How can I edit this code?
+- **Frontend**: React + TypeScript + Vite
+- **UI**: shadcn-ui + Tailwind CSS
+- **Backend**: Node.js + Express.js
+- **Database**: SQLite (sql.js)
+- **Authentication**: JWT (jose)
 
-There are several ways of editing your application.
+## Getting Started
 
-**Use Lovable**
+### Prerequisites
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- Node.js 18+ and npm
 
-Changes made via Lovable will be committed automatically to this repo.
+### Installation
 
-**Use your preferred IDE**
+```bash
+# Install dependencies
+npm install
+```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Development
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Run both frontend and backend servers:
 
-Follow these steps:
+**Option 1 - Using batch file:**
+```bash
+start.bat
+```
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+**Option 2 - Manual:**
+```bash
+# Terminal 1 - Backend Server
+cd server
+npm install
+npm run dev
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Terminal 2 - Frontend Server
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+- Frontend: http://localhost:8080
+- Backend API: http://localhost:3001/api
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Create Admin User
 
-**Use GitHub Codespaces**
+Before logging in, create the admin user:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```bash
+cd server
+npm run create-admin
+```
 
-## What technologies are used for this project?
+**Default Admin Credentials:**
+- **Email:** `admin@goldentouch.com`
+- **Password:** `admin123`
 
-This project is built with:
+Login page: http://localhost:8080/auth
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Build
 
-## How can I deploy this project?
+```bash
+npm run build
+```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+### Preview
 
-## Can I connect a custom domain to my Lovable project?
+```bash
+npm run preview
+```
 
-Yes, you can!
+## Project Structure
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+```
+├── src/              # React application source
+│   ├── components/   # React components
+│   ├── pages/        # Page components
+│   ├── lib/          # Utilities and API client
+│   └── hooks/        # Custom React hooks
+├── server/           # Express.js backend server
+│   ├── index.js      # Main server file
+│   ├── db-wrapper.js # SQLite database wrapper
+│   └── init-db.sql   # Database schema
+├── public/           # Static assets
+└── dist/             # Build output
+```
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## API Endpoints
+
+- `/api/auth/*` - Authentication endpoints
+- `/api/banners/*` - Banner management
+- `/api/branches/*` - Branch management
+- `/api/phone-numbers/*` - Phone number management
+- `/api/about-sections/*` - About sections management
+- `/api/gallery/images/*` - Gallery image management
+- `/api/inquiries/*` - Inquiry management
+- `/api/site-settings/*` - Site settings management
+- `/api/users/*` - User management (admin only)
+
+## Environment Variables
+
+Create a `.env` file in the root directory (optional):
+
+```env
+VITE_API_URL=http://localhost:3001/api
+```
+
+Create a `.env` file in the `server` directory (optional):
+
+```env
+PORT=3001
+JWT_SECRET=your-secret-key-change-in-production
+```
+
+## Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## License
+
+Private project

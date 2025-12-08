@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import logo from "@/assets/logo.png";
 import heroFabric from "@/assets/hero-fabric.jpg";
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 interface Branch {
   id: string;

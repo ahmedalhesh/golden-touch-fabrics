@@ -228,9 +228,9 @@ export const aboutSectionsApi = {
     return response.json();
   },
 
-  async create(title: string, content: string, image?: File) {
+  async create(title: string | undefined, content: string, image?: File) {
     const formData = new FormData();
-    formData.append('title', title);
+    if (title) formData.append('title', title);
     formData.append('content', content);
     if (image) formData.append('image', image);
 
